@@ -1,0 +1,98 @@
+{
+  "anunciante": [
+    {
+      "id": "gancho",
+      "voz": "Tu anuncio, frente a alguien que no se va a ir.",
+      "texto": "Tu anuncio, frente a alguien\nque no se va a ir."
+    },
+    {
+      "id": "atencion",
+      "voz": "Un espectacular se ve de reojo. En la máquina de cobro del estacionamiento, la persona está de pie, mirando la pantalla, con el celular en la mano.",
+      "texto": "En la máquina de cobro,\nla persona está de pie,\nmirando la pantalla."
+    },
+    {
+      "id": "subir",
+      "voz": "Sube tu video o una imagen. Si es largo, eliges qué quince segundos se ven.",
+      "texto": "Sube tu video o una imagen.\nSi es largo, eliges qué 15 s se ven."
+    },
+    {
+      "id": "pantallas",
+      "voz": "Elige pantallas y frecuencia. Antes de pagar ves cuánto cuesta y a cuántas personas llegas.",
+      "texto": "Antes de pagar ves cuánto cuesta\ny a cuántas personas llegas."
+    },
+    {
+      "id": "publicar",
+      "voz": "Publica, y en menos de un minuto está al aire.",
+      "texto": "Publica. En menos de un minuto\nestá al aire."
+    },
+    {
+      "id": "resultados",
+      "voz": "Y sabes cuántas personas pagaron con Codi mientras pasaba tu anuncio. Atención real, comprobada.",
+      "texto": "Sabes cuántas personas pagaron con CoDi\nmientras pasaba tu anuncio."
+    },
+    {
+      "id": "cierre",
+      "voz": "cobten. Prueba gratis en cobten punto com.",
+      "texto": "Prueba gratis en cobten.com"
+    }
+  ],
+  "estacionamiento": [
+    {
+      "id": "problema",
+      "voz": "¿Tus clientes llegan a la máquina de cobro y no traen efectivo?",
+      "texto": "¿Tus clientes llegan a la máquina\nde cobro sin efectivo?"
+    },
+    {
+      "id": "codi",
+      "voz": "Con cobten pagan con Codi desde la app de su banco. Sin comisiones, en segundos.",
+      "texto": "Pagan con CoDi desde la app de su banco.\nSin comisiones, en segundos."
+    },
+    {
+      "id": "pantalla",
+      "voz": "Ponemos una pantalla en tu máquina de cobro.",
+      "texto": "Ponemos una pantalla\nen tu máquina de cobro."
+    },
+    {
+      "id": "ingresos",
+      "voz": "Cuando no hay nadie pagando, la pantalla pasa anuncios de marcas. Tú te quedas con el setenta por ciento.",
+      "texto": "La pantalla pasa anuncios de marcas.\nTú te quedas con el 70%."
+    },
+    {
+      "id": "panel",
+      "voz": "Ves tus ingresos, tus pantallas y tu próximo pago en un solo lugar. Y puedes anunciar tu propio negocio gratis.",
+      "texto": "Tus ingresos y tu próximo pago, en un solo lugar.\nY anuncias tu propio negocio gratis."
+    },
+    {
+      "id": "cierre",
+      "voz": "cobten. Agenda una demo en cobten punto com.",
+      "texto": "Agenda una demo en cobten.com"
+    }
+  ],
+  "conductor": [
+    {
+      "id": "efectivo",
+      "voz": "¿No traes efectivo para el estacionamiento?",
+      "texto": "¿No traes efectivo\npara el estacionamiento?"
+    },
+    {
+      "id": "escanea",
+      "voz": "Escanea el QR Codi con la app de tu banco.",
+      "texto": "Escanea el QR CoDi\ncon la app de tu banco."
+    },
+    {
+      "id": "confirma",
+      "voz": "Confirma el monto de tu boleto.",
+      "texto": "Confirma el monto\nde tu boleto."
+    },
+    {
+      "id": "sal",
+      "voz": "Listo: pago recibido. Ya puedes salir.",
+      "texto": "Pago recibido.\nYa puedes salir."
+    },
+    {
+      "id": "cierre",
+      "voz": "Sin comisiones. cobten.",
+      "texto": "Sin comisiones."
+    }
+  ]
+}

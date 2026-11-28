@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CobtenLogo, CobtenSymbol } from "@/components/brand/CobtenLogo";
 import { AdvertiserExperience } from "./AdvertiserExperience";
+import { ExperienceVideo } from "./ExperienceVideo";
 import { findLandingFile, ImageSlot } from "./ImageSlot";
 import { LeadForm } from "./LeadForm";
 import {
@@ -72,7 +73,13 @@ const FEED = [
   { ticket: "Boleto 0428", amount: "$35.00", ago: "hace 6 min" },
 ];
 
+/** Explainer video in public/landing (mp4 + jpg poster), or null if missing. */
+function landingVideo(name: string) {
+  return { videoSrc: findLandingFile(name, ["mp4", "webm"]), posterSrc: findLandingFile(name, ["jpg", "webp", "png"]) };
+}
+
 export function Benefits() {
+  const video = landingVideo("experiencia-estacionamientos");
   return (
     <section id="estacionamientos" className="scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32">
       <Container>
@@ -84,6 +91,11 @@ export function Benefits() {
             cobten paga ahí mismo, en tu máquina de cobro, con la app de su banco. No cambias tu máquina y, además,
             la pantalla te genera ingresos con anuncios.
           </p>
+          {video.videoSrc ? (
+            <div className="mt-8">
+              <ExperienceVideo label="Ver experiencia para estacionamientos" title="cobten en tu estacionamiento" {...video} />
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-14 grid gap-4 lg:grid-cols-6">
@@ -224,6 +236,7 @@ const STEPS = [
 ] as const;
 
 export function HowItWorks() {
+  const video = landingVideo("experiencia-conductor");
   return (
     <section id="como-funciona" className="scroll-mt-24 px-4 pb-24 sm:px-6 sm:pb-32">
       <Container>
@@ -232,9 +245,16 @@ export function HowItWorks() {
             <Eyebrow>Cómo funciona</Eyebrow>
             <h2 className="cb-h2 mt-5">Tres pasos. Cero filas.</h2>
           </div>
-          <p className="cb-lead max-w-md text-[var(--cb-ink-2)]">
-            Lo que vives frente a la máquina de cobro, de principio a fin, sin ir a buscar efectivo.
-          </p>
+          <div className="max-w-md">
+            <p className="cb-lead text-[var(--cb-ink-2)]">
+              Lo que vives frente a la máquina de cobro, de principio a fin, sin ir a buscar efectivo.
+            </p>
+            {video.videoSrc ? (
+              <div className="mt-6">
+                <ExperienceVideo label="Ver video" title="Paga tu estacionamiento con CoDi" variant="outline" {...video} />
+              </div>
+            ) : null}
+          </div>
         </div>
         <ol className="mt-14 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
