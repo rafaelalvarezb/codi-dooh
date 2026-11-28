@@ -27,12 +27,12 @@
     },
     {
       "id": "resultados",
-      "voz": "Y sabes cuántas personas pagaron con Codi mientras pasaba tu anuncio. Atención real, comprobada.",
+      "voz": "Además, te decimos cuántas personas pagaron con Codi mientras pasaba tu anuncio. Atención real, comprobada.",
       "texto": "Sabes cuántas personas pagaron con CoDi\nmientras pasaba tu anuncio."
     },
     {
       "id": "cierre",
-      "voz": "cobten. Prueba gratis en cobten punto com.",
+      "voz": "Cóbten. Prueba gratis en Cóbten punto com.",
       "texto": "Prueba gratis en cobten.com"
     }
   ],
@@ -44,7 +44,7 @@
     },
     {
       "id": "codi",
-      "voz": "Con cobten pagan con Codi desde la app de su banco. Sin comisiones, en segundos.",
+      "voz": "Con Cóbten pagan con Codi desde la app de su banco. Sin comisiones, en segundos.",
       "texto": "Pagan con CoDi desde la app de su banco.\nSin comisiones, en segundos."
     },
     {
@@ -64,7 +64,7 @@
     },
     {
       "id": "cierre",
-      "voz": "cobten. Agenda una demo en cobten punto com.",
+      "voz": "Cóbten. Agenda una demo en Cóbten punto com.",
       "texto": "Agenda una demo en cobten.com"
     }
   ],
@@ -76,7 +76,7 @@
     },
     {
       "id": "escanea",
-      "voz": "Escanea el QR Codi con la app de tu banco.",
+      "voz": "Escanea el QR de Codi con la app de tu banco.",
       "texto": "Escanea el QR CoDi\ncon la app de tu banco."
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       "id": "cierre",
-      "voz": "Sin comisiones. cobten.",
+      "voz": "Sin comisiones. Cóbten.",
       "texto": "Sin comisiones."
     }
   ]

@@ -29,7 +29,7 @@ for (const [id, name] of Object.entries(NAMES)) {
   const common = ["src/index.ts", id, `--browser-executable=${CHROME}`];
   execFileSync(
     "npx",
-    ["remotion", "render", ...common, mp4, "--codec=h264", `--crf=${DRAFT ? 28 : 23}`, "--audio-codec=aac", "--pixel-format=yuv420p", "--audio-bitrate=128k", ...(DRAFT ? ["--scale=0.5"] : []), "--log=error"],
+    ["remotion", "render", ...common, mp4, "--codec=h264", `--crf=${DRAFT ? 28 : 23}`, "--audio-codec=aac", "--pixel-format=yuv420p", "--color-space=bt709", "--audio-bitrate=128k", ...(DRAFT ? ["--scale=0.5"] : []), "--log=error"],
     { cwd: HERE, stdio: "inherit" },
   );
   // Move the index to the front so the page can start playing while it downloads.

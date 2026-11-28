@@ -1,27 +1,27 @@
 {
   "anunciante": {
-    "gancho": 2.95,
-    "atencion": 9.51,
-    "subir": 5.3,
-    "pantallas": 5.77,
-    "publicar": 3.08,
-    "resultados": 6.5,
-    "cierre": 3.13
+    "gancho": 2.93,
+    "atencion": 8.96,
+    "subir": 5.09,
+    "pantallas": 6.11,
+    "publicar": 2.87,
+    "resultados": 6.82,
+    "cierre": 3.42
   },
   "estacionamiento": {
-    "problema": 3.68,
-    "codi": 5.36,
-    "pantalla": 2.72,
-    "ingresos": 6.84,
-    "panel": 7.29,
-    "cierre": 3.32
+    "problema": 3.6,
+    "codi": 5.25,
+    "pantalla": 2.64,
+    "ingresos": 6.16,
+    "panel": 7.71,
+    "cierre": 3.16
   },
   "conductor": {
-    "efectivo": 2.82,
-    "escanea": 2.74,
-    "confirma": 1.99,
-    "sal": 3.16,
-    "cierre": 1.75
+    "efectivo": 2.46,
+    "escanea": 2.87,
+    "confirma": 1.85,
+    "sal": 2.77,
+    "cierre": 1.85
   },
-  "_fuente": "borrador"
+  "_fuente": "elevenlabs"
 }
