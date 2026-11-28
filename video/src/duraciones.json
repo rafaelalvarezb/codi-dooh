@@ -1,0 +1,27 @@
+{
+  "anunciante": {
+    "gancho": 2.93,
+    "atencion": 8.96,
+    "subir": 5.09,
+    "pantallas": 6.11,
+    "publicar": 2.87,
+    "resultados": 6.82,
+    "cierre": 3.42
+  },
+  "estacionamiento": {
+    "problema": 3.6,
+    "codi": 5.25,
+    "pantalla": 2.64,
+    "ingresos": 6.16,
+    "panel": 7.71,
+    "cierre": 3.16
+  },
+  "conductor": {
+    "efectivo": 2.46,
+    "escanea": 2.87,
+    "confirma": 1.85,
+    "sal": 2.77,
+    "cierre": 1.85
+  },
+  "_fuente": "elevenlabs"
+}

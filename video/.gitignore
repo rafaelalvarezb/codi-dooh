@@ -1,0 +1,5 @@
+node_modules/
+out/
+# Generated: captures, voice and renders are rebuilt by the scripts.
+public/capturas/
+public/voz/

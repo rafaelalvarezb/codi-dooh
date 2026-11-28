@@ -1,0 +1,3 @@
+# Explainer-video sources at the repo root (rendered files live in public/landing).
+# Leading slash: lib/video/ is app code and must ship.
+/video/
