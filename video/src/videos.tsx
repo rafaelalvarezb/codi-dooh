@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, getStaticFiles, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import guiones from "../guiones.json";
 import boxes from "../public/capturas/capturas.json";
 import duraciones from "./duraciones.json";
-import { BrowserScene, EndCard, KioskScene, PhotoScene, ramp, SplitPhotoScene, type Rect } from "./components";
+import { ClipScene, EndCard, Intro, KioskScene, MontageScene, PhotoScene, ramp, SceneFrames, SplitPhotoScene, StatHero, ZoomIn, type Rect } from "./components";
 import { C, fontFamily, FPS } from "./theme";
 
 export type VideoId = "anunciante" | "estacionamiento" | "conductor";
@@ -15,234 +15,196 @@ type SceneDef = {
   render: (caption: string) => ReactNode;
 };
 
-const LEAD = 0.35;
-const TAIL = 0.75;
+/** Cut like an ad: the voice starts right away, little air after each line. */
+const LEAD = 0.15;
+const TAIL = 0.3;
 const FADE = 10;
 
 const box = (name: string, fallback: Rect): Rect => (boxes as Record<string, Rect>)[name] ?? fallback;
+
+/** True when public/<path> exists (clips and music are optional). */
+const has = (path: string) => getStaticFiles().some((f) => f.name === path);
+
+/** A Higgsfield clip when public/clips/<name>.mp4 exists, else the still photo. */
+function ClipOrPhoto(props: { clip: string; photo: string; caption: string; eyebrow?: string; focus?: [number, number]; zoom?: [number, number] }) {
+  return has(`clips/${props.clip}.mp4`) ? (
+    <ClipScene src={`clips/${props.clip}.mp4`} caption={props.caption} eyebrow={props.eyebrow} />
+  ) : (
+    <PhotoScene src={props.photo} caption={props.caption} eyebrow={props.eyebrow} focus={props.focus} zoom={props.zoom} />
+  );
+}
+
+/** Where the generated clips get interesting (frames into the 5 s clip). */
+const HARDWARE_FROM = 24;
+const SALIDA_FROM = 68;
+
+/** Opener length per video (frames); 0 = none. */
+const INTRO: Record<VideoId, number> = { anunciante: 0, estacionamiento: 0, conductor: 0 };
 
 // ─── Scene tables ──────────────────────────────────────────────────────────
 
 const SCENES: Record<VideoId, SceneDef[]> = {
   anunciante: [
     {
-      id: "gancho",
-      extra: 0.6,
-      render: (t) => <PhotoScene src="landing/kiosco-anuncio.webp" caption={t} eyebrow="cobten para anunciantes" focus={[0.74, 0.4]} zoom={[1.05, 1.2]} />,
+      id: "reojo",
+      extra: 0.2,
+      render: (t) => <ClipOrPhoto clip="ciudad-noche" photo="landing/ciudad-noche.webp" caption={t} focus={[0.5, 0.35]} zoom={[1.0, 1.08]} />,
     },
     {
-      id: "atencion",
+      id: "esta",
+      extra: 0.5,
+      render: (t) =>
+        has("clips/kiosco-anuncio.mp4") ? (
+          <ClipScene src="clips/kiosco-anuncio.mp4" caption={t} hero startFrom={40} zoom={[1.05, 1.2]} />
+        ) : (
+          <PhotoScene src="landing/kiosco-anuncio.webp" caption={t} focus={[0.74, 0.4]} zoom={[1.05, 1.2]} />
+        ),
+    },
+    {
+      id: "cobro",
       extra: 0.3,
       render: (t) => (
-        <>
-          {/* "Un espectacular se ve de reojo." */}
-          <Sequence durationInFrames={96}>
-            <PhotoScene src="landing/ciudad-noche.webp" caption={"Un espectacular\nse ve de reojo."} focus={[0.5, 0.35]} zoom={[1.0, 1.08]} />
-          </Sequence>
-          <Sequence from={86}>
-            <Fade>
-              <SplitPhotoScene src="landing/marca-audiencia.webp" caption={t} eyebrow="Atención real" />
-            </Fade>
-          </Sequence>
-        </>
-      ),
-    },
-    {
-      id: "subir",
-      extra: 2.6,
-      render: (t) => {
-        const tr = box("tramo", { x: 201, y: 839, w: 706, h: 64 });
-        const cy = tr.y + tr.h / 2;
-        return (
-          <BrowserScene
-            caption={t}
-            eyebrow="1 · Tu video"
-            url="app.cobten.com/anunciantes/campanas/nueva"
-            shots={[
-              { src: "capturas/a-2-video.png", from: 0 },
-              { src: "capturas/a-3-tramo.png", from: 36 },
-              { src: "capturas/a-4-tramo-movido.png", from: 118 },
-              { src: "capturas/a-5-listo.png", from: 175 },
-            ]}
-            camera={[
-              { at: 46, focus: { x: tr.x - 40, y: tr.y - 330, w: tr.w + 80, h: 420 } },
-              { at: 172, focus: null },
-            ]}
-            cursor={[
-              { at: 70, x: tr.x + tr.w * 0.6, y: cy + 90 },
-              { at: 88, x: tr.x + tr.w * 0.25, y: cy, click: true },
-              { at: 116, x: tr.x + tr.w * 0.55, y: cy },
-              { at: 150, x: 1000, y: 700 },
-            ]}
-          />
-        );
-      },
-    },
-    {
-      id: "pantallas",
-      extra: 2.2,
-      render: (t) => {
-        const r = box("resumen", { x: 952, y: 253, w: 320, h: 438 });
-        return (
-          <BrowserScene
-            caption={t}
-            eyebrow="2 · Pantallas y precio"
-            url="app.cobten.com/anunciantes/campanas/nueva"
-            shots={[{ src: "capturas/a-6-pantallas.png", from: 0 }]}
-            camera={[
-              { at: 24, focus: { x: 150, y: 330, w: 770, h: 300 } },
-              { at: 120, focus: { x: r.x - 20, y: r.y - 10, w: r.w + 40, h: r.h + 20 } },
-            ]}
-            cursor={[
-              { at: 40, x: 600, y: 600 },
-              { at: 62, x: 857, y: 404, click: true },
-              { at: 110, x: 1000, y: 560 },
-            ]}
-          />
-        );
-      },
-    },
-    {
-      id: "publicar",
-      extra: 2.4,
-      render: (t) => {
-        const p = box("publicar", { x: 797, y: 622, w: 98, h: 48 });
-        return (
-          <>
-            <Sequence durationInFrames={62}>
-              <BrowserScene
-                caption={t}
-                eyebrow="3 · Publica"
-                url="app.cobten.com/anunciantes/campanas/nueva"
-                shots={[{ src: "capturas/a-8-revision.png", from: 0 }]}
-                camera={[{ at: 6, focus: { x: p.x - 640, y: p.y - 420, w: 760, h: 500 } }]}
-                cursor={[
-                  { at: 18, x: p.x - 200, y: p.y - 120 },
-                  { at: 40, x: p.x + p.w / 2, y: p.y + p.h / 2, click: true },
-                ]}
-              />
-            </Sequence>
-            <Sequence from={56}>
-              <Fade>
-                <KioskScene caption={t} eyebrow="Al aire" captionDelay={-60} night adStart={30} />
-              </Fade>
-            </Sequence>
-          </>
-        );
-      },
-    },
-    {
-      id: "resultados",
-      extra: 1.6,
-      render: (t) => (
-        <BrowserScene
+        <SplitPhotoScene
+          src="landing/marca-audiencia.webp"
+          clip={has("clips/marca-audiencia.mp4") ? "clips/marca-audiencia.mp4" : undefined}
           caption={t}
-          eyebrow="4 · Resultados"
-          url="app.cobten.com/anunciantes/campanas"
-          shots={[{ src: "capturas/a-campana.png", from: 0 }]}
-          overlays={[{ box: box("preview", { x: 0, y: 0, w: 0, h: 0 }), src: "anuncio-cafe.mp4", startFrom: 60 }]}
-          camera={[{ at: 22, focus: { x: 160, y: 215, w: 760, h: 250 } }]}
+          eyebrow="cobten para anunciantes"
+          night
         />
       ),
     },
-    { id: "cierre", extra: 1.2, render: () => <EndCard line="Prueba gratis como anunciante" /> },
+    {
+      id: "publica",
+      extra: 1.4,
+      render: () => {
+        const tr = box("tramo", { x: 201, y: 839, w: 706, h: 64 });
+        const r = box("resumen", { x: 952, y: 253, w: 320, h: 438 });
+        const p = box("publicar", { x: 797, y: 622, w: 98, h: 48 });
+        return (
+          <MontageScene
+            items={[
+              { shot: "capturas/a-3-tramo.png", focus: { x: tr.x - 20, y: tr.y - 410, w: tr.w + 40, h: 300 }, word: "Sube" },
+              { shot: "capturas/a-6-pantallas.png", focus: { x: 150, y: r.y, w: r.x + r.w - 150, h: r.h }, word: "Elige" },
+              { shot: "capturas/a-8-revision.png", focus: { x: p.x - 560, y: p.y - 380, w: 700, h: 460 }, word: "Publica", click: { x: p.x + p.w / 2, y: p.y + p.h / 2 } },
+            ]}
+            tail={<KioskScene caption={"En minutos, *al aire.*"} night adStart={30} flyIn />}
+          />
+        );
+      },
+    },
+    {
+      id: "mide",
+      extra: 0.6,
+      render: (t) => <StatHero value={57} caption={t} eyebrow="Ejemplo · campaña de 7 días" backdrop="capturas/a-campana.png" />,
+    },
+    { id: "cierre", extra: 1.4, render: (t) => <EndCard line={t} cta="Pruébalo gratis en" /> },
   ],
 
   estacionamiento: [
     {
-      id: "problema",
-      extra: 0.6,
-      render: (t) => <PhotoScene src="landing/estacionamiento-plaza.webp" caption={t} eyebrow="cobten para estacionamientos" focus={[0.45, 0.55]} />,
+      id: "hook",
+      extra: 0.3,
+      render: (t) => <ClipOrPhoto clip="estacionamiento-plaza" photo="landing/estacionamiento-plaza.webp" caption={t} focus={[0.45, 0.55]} />,
+    },
+    {
+      id: "hasta",
+      extra: 0.9,
+      render: (t) =>
+        has("clips/detalle-hardware.mp4") ? (
+          <ClipScene src="clips/detalle-hardware.mp4" caption={t} hero startFrom={HARDWARE_FROM} zoom={[1.0, 1.1]} />
+        ) : (
+          <PhotoScene src="landing/detalle-hardware.webp" caption={t} focus={[0.66, 0.4]} zoom={[1.02, 1.12]} />
+        ),
     },
     {
       id: "codi",
-      extra: 1.4,
-      render: (t) => <KioskScene caption={t} eyebrow="Cobro con CoDi" paidAt={110} zoomTo="qr" adStart={0} />,
-    },
-    {
-      id: "pantalla",
-      extra: 0.8,
-      render: (t) => <PhotoScene src="landing/detalle-hardware.webp" caption={t} focus={[0.66, 0.4]} zoom={[1.02, 1.12]} />,
-    },
-    {
-      id: "ingresos",
-      extra: 1.6,
+      extra: 0.3,
       render: (t) => (
-        <>
-          <Sequence durationInFrames={96}>
-            <KioskScene caption={t} eyebrow="Ingreso extra" adStart={150} />
-          </Sequence>
-          <Sequence from={90}>
-            <Fade>
-              <BrowserScene
-                caption={t}
-                eyebrow="Ingreso extra"
-                captionDelay={-60}
-                url="app.cobten.com/host/ingresos"
-                shots={[{ src: "capturas/h-2-ingresos.png", from: 0 }]}
-                camera={[
-                  { at: 10, focus: { x: 160, y: 225, w: 760, h: 200 } },
-                  { at: 80, focus: { x: 430, y: 495, w: 300, h: 130 } },
-                ]}
-              />
-            </Fade>
-          </Sequence>
-        </>
+        <SplitPhotoScene
+          src="landing/paso-escanea.webp"
+          clip={has("clips/paso-escanea.mp4") ? "clips/paso-escanea.mp4" : undefined}
+          caption={t}
+          eyebrow="cobten para estacionamientos"
+          night
+        />
       ),
     },
     {
+      id: "anuncios",
+      extra: 0.6,
+      render: (t) => <KioskScene caption={t} night adStart={30} flyIn />,
+    },
+    {
+      id: "setenta",
+      extra: 0.8,
+      render: (t) => <StatHero value={70} suffix="%" caption={t} eyebrow="Tu parte de cada anuncio" backdrop="capturas/h-2-ingresos.png" />,
+    },
+    {
       id: "panel",
-      extra: 1.6,
-      render: (t) => (
-        <BrowserScene
-          caption={t}
-          eyebrow="Tu panel"
-          url="app.cobten.com/host"
-          shots={[
-            { src: "capturas/h-1-resumen.png", from: 0 },
-            { src: "capturas/h-4-anuncios.png", from: 140 },
-          ]}
-          camera={[
-            { at: 20, focus: { x: 160, y: 470, w: 1120, h: 400 } },
-            { at: 130, focus: null },
-            { at: 160, focus: { x: 440, y: 160, w: 560, h: 330 } },
-          ]}
-          cursor={[
-            { at: 175, x: 980, y: 500 },
-            { at: 200, x: 720, y: 381, click: true },
+      extra: 0.2,
+      render: () => (
+        <MontageScene
+          items={[
+            { shot: "capturas/h-2-ingresos.png", focus: { x: 168, y: 232, w: 1104, h: 190 }, word: "Ingresos" },
+            { shot: "capturas/h-1-resumen.png", focus: { x: 168, y: 420, w: 1104, h: 460 }, word: "Cobros" },
+            { shot: "capturas/h-4-anuncios.png", focus: { x: 168, y: 210, w: 1104, h: 234 }, word: "Tu anuncio, gratis", click: { x: 720, y: 381 } },
           ]}
         />
       ),
     },
-    { id: "cierre", extra: 1.2, render: () => <EndCard line="Gana con tu máquina de cobro" /> },
+    { id: "cierre", extra: 1.4, render: (t) => <EndCard line={t} cta="Agenda una demo en" /> },
   ],
 
   conductor: [
     {
       id: "efectivo",
-      extra: 0.6,
-      render: (t) => <SplitPhotoScene src="landing/maquina-cobro.webp" caption={t} eyebrow="Paga tu estacionamiento" />,
+      extra: 0.3,
+      render: (t) => (
+        <SplitPhotoScene
+          src="landing/paso-sal.webp"
+          clip={has("clips/paso-sal.mp4") ? "clips/paso-sal.mp4" : undefined}
+          caption={t}
+          eyebrow="cobten para conductores"
+          night
+        />
+      ),
     },
     {
       id: "escanea",
-      extra: 1.4,
-      render: (t) => <KioskScene caption={t} eyebrow="1 · Escanea" zoomTo="qr" adStart={90} />,
+      extra: 0.6,
+      render: (t) => <KioskScene caption={t} zoomTo="qr" adStart={90} />,
     },
     {
-      id: "confirma",
-      extra: 1,
-      render: (t) => <SplitPhotoScene src="landing/paso-confirma.webp" caption={t} eyebrow="2 · Confirma" side="left" />,
+      id: "paga",
+      extra: 0.3,
+      render: (t) => (
+        <SplitPhotoScene
+          src="landing/paso-confirma.webp"
+          clip={has("clips/paso-confirma.mp4") ? "clips/paso-confirma.mp4" : undefined}
+          caption={t}
+          side="left"
+          night
+        />
+      ),
+    },
+    {
+      id: "listo",
+      extra: 0.7,
+      render: (t) => <KioskScene caption={t} paidAt={6} adStart={60} />,
     },
     {
       id: "sal",
-      extra: 1.2,
-      render: (t) => (
-        <SplitPhotoScene src="landing/paso-sal.webp" caption={t} eyebrow="3 · Sal">
-          <PaidBadge />
-        </SplitPhotoScene>
-      ),
+      extra: 0.9,
+      render: (t) =>
+        has("clips/salida.mp4") ? (
+          <ClipScene src="clips/salida.mp4" caption={t} hero startFrom={SALIDA_FROM} zoom={[1.0, 1.08]} />
+        ) : (
+          <SplitPhotoScene src="landing/paso-sal.webp" caption={t} night>
+            <PaidBadge />
+          </SplitPhotoScene>
+        ),
     },
-    { id: "cierre", extra: 1.2, render: () => <EndCard line="Paga tu estacionamiento con CoDi" /> },
+    { id: "cierre", extra: 1.4, render: (t) => <EndCard line={t} /> },
   ],
 };
 
@@ -253,7 +215,7 @@ type Timed = { def: SceneDef; caption: string; voiceSec: number; from: number; f
 export function timeline(video: VideoId): { scenes: Timed[]; total: number } {
   const lines = (guiones as Record<VideoId, { id: string; texto: string }[]>)[video];
   const durs = (duraciones as unknown as Record<VideoId, Record<string, number>>)[video] ?? {};
-  let from = 0;
+  let from = INTRO[video];
   const scenes = SCENES[video].map((def) => {
     const line = lines.find((l) => l.id === def.id);
     if (!line) throw new Error(`Falta la línea ${video}/${def.id} en guiones.json`);
@@ -267,12 +229,30 @@ export function timeline(video: VideoId): { scenes: Timed[]; total: number } {
 }
 
 export function Explainer({ video }: { video: VideoId }) {
-  const { scenes } = timeline(video);
+  const { scenes, total } = timeline(video);
+  const music = `musica/${video}.mp3`;
+  // Voice windows (frames) to duck the music under Alejandro.
+  const voice = scenes.map((s) => [s.from + Math.round(LEAD * FPS), s.from + Math.round((LEAD + s.voiceSec) * FPS)] as const);
+  const endStart = scenes[scenes.length - 1].from;
+  const musicVolume = (f: number) => {
+    const talking = Math.max(0, ...voice.map(([a, b]) => Math.min(ramp(f, a - 8, a), 1 - ramp(f, b, b + 10))));
+    const base = f >= endStart ? 0.75 : 0.45;
+    const fadeIn = ramp(f, 0, 10);
+    const fadeOut = 1 - ramp(f, total - 24, total);
+    return interpolate(talking, [0, 1], [base, 0.15]) * fadeIn * fadeOut;
+  };
   return (
     <AbsoluteFill style={{ background: C.bg }}>
+      {INTRO[video] > 0 ? (
+        <Sequence durationInFrames={INTRO[video] + FADE}>
+          <Intro />
+        </Sequence>
+      ) : null}
       {scenes.map((s, i) => (
         <Sequence key={s.def.id} from={s.from} durationInFrames={s.frames + (i < scenes.length - 1 ? FADE : 0)}>
-          {i === 0 ? s.def.render(s.caption) : <Fade>{s.def.render(s.caption)}</Fade>}
+          <SceneFrames.Provider value={s.frames + (i < scenes.length - 1 ? FADE : 0)}>
+            {i === 0 && INTRO[video] === 0 ? s.def.render(s.caption) : <ZoomIn>{s.def.render(s.caption)}</ZoomIn>}
+          </SceneFrames.Provider>
         </Sequence>
       ))}
       {scenes.map((s) => (
@@ -280,13 +260,9 @@ export function Explainer({ video }: { video: VideoId }) {
           <Audio src={staticFile(`voz/${video}/${s.def.id}.mp3`)} />
         </Sequence>
       ))}
+      {has(music) ? <Audio src={staticFile(music)} volume={musicVolume} /> : null}
     </AbsoluteFill>
   );
-}
-
-function Fade({ children }: { children: ReactNode }) {
-  const frame = useCurrentFrame();
-  return <AbsoluteFill style={{ opacity: ramp(frame, 0, FADE) }}>{children}</AbsoluteFill>;
 }
 
 function PaidBadge() {

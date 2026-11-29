@@ -1,27 +1,28 @@
 {
   "anunciante": {
-    "gancho": 2.93,
-    "atencion": 8.96,
-    "subir": 5.09,
-    "pantallas": 6.11,
-    "publicar": 2.87,
-    "resultados": 6.82,
-    "cierre": 3.42
+    "reojo": 1.99,
+    "esta": 1.49,
+    "cobro": 5.38,
+    "publica": 3.71,
+    "mide": 5.56,
+    "cierre": 2.82
   },
   "estacionamiento": {
-    "problema": 3.6,
-    "codi": 5.25,
-    "pantalla": 2.64,
-    "ingresos": 6.16,
-    "panel": 7.71,
-    "cierre": 3.16
+    "hook": 2.59,
+    "hasta": 0.97,
+    "codi": 5.67,
+    "anuncios": 4,
+    "setenta": 2.27,
+    "panel": 4.08,
+    "cierre": 3.76
   },
   "conductor": {
     "efectivo": 2.46,
-    "escanea": 2.87,
-    "confirma": 1.85,
-    "sal": 2.77,
-    "cierre": 1.85
+    "escanea": 2.4,
+    "paga": 2.93,
+    "listo": 0.84,
+    "sal": 1.28,
+    "cierre": 2.69
   },
   "_fuente": "elevenlabs"
 }
