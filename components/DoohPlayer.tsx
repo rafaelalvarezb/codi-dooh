@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AD_PLAYLIST } from "@/lib/ads";
 import type { BillingMode } from "@/lib/kiosk-profile";
 import { CreativeSurface } from "@/components/dooh/CreativeSurface";
+import { interleaveWithHouse } from "@/lib/rotation";
 
 interface DoohPlayerProps {
   billingMode: BillingMode;
@@ -74,9 +75,10 @@ function writeStorage(key: string, value: unknown) {
 /**
  * DOOH surface — full creative visible (object-contain, black bars OK) so
  * logos and text are never cropped. With a linked screen it pulls the live
- * playlist every 60 s and reports each play. It never goes dark: on network
- * errors it keeps the last good playlist (also cached in localStorage), then
- * the bundled ads. Playlist always runs so ads monetize idle + checkout time.
+ * playlist every 60 s, slots its campaigns between the bundled ads (one
+ * every 3) and reports each play. It never goes dark: on network errors it
+ * keeps the last good playlist (also cached in localStorage), and the bundled
+ * ads always play. Playlist always runs so ads monetize idle + checkout time.
  */
 export function DoohPlayer({ screenId, token }: DoohPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -167,7 +169,8 @@ export function DoohPlayer({ screenId, token }: DoohPlayerProps) {
   // `latest` is what we'd like to play; `playing` only switches to it when the
   // current video ends, so a playlist refresh never cuts a spot mid-play.
   const latest = useMemo(() => {
-    const source = remote && remote.length > 0 ? remote : LOCAL_ITEMS;
+    // Bundled ads keep running; live campaigns are slotted in every 3 spots.
+    const source = interleaveWithHouse(remote ?? [], LOCAL_ITEMS);
     return source.filter((i) => !failed.has(i.src));
   }, [remote, failed]);
   const latestRef = useRef(latest);
