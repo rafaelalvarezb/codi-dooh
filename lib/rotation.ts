@@ -45,3 +45,23 @@ export function buildSequence(items: Weighted[]): string[] {
   }
   return out;
 }
+
+/**
+ * Mixes live campaigns into the bundled house ads: `every` house spots, then
+ * one live spot, so house ads keep running and a new campaign shows up fast.
+ * `live` is already weighted (from buildSequence), so heavier campaigns repeat.
+ * House ads that share a file with a live one are dropped to avoid doubles.
+ */
+export function interleaveWithHouse<T extends { src: string }>(live: T[], house: T[], every = 3): T[] {
+  const liveSrc = new Set(live.map((i) => i.src));
+  const filler = house.filter((i) => !liveSrc.has(i.src));
+  if (live.length === 0) return filler;
+  if (filler.length === 0 || every < 1) return live;
+  const slots = Math.max(Math.ceil(filler.length / every), live.length);
+  const out: T[] = [];
+  for (let k = 0; k < slots; k++) {
+    for (let j = 0; j < every; j++) out.push(filler[(k * every + j) % filler.length]);
+    out.push(live[k % live.length]);
+  }
+  return out;
+}

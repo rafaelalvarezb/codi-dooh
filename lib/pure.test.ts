@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildSequence } from "@/lib/rotation";
+import { buildSequence, interleaveWithHouse } from "@/lib/rotation";
 import {
   checkCreative,
   checkSource,
@@ -54,6 +54,41 @@ const u32 = (n: number) => {
   b.writeUInt32BE(n);
   return b;
 };
+
+describe("interleaveWithHouse (bundled ads + live campaigns)", () => {
+  const ad = (src: string) => ({ src });
+  const house = Array.from({ length: 9 }, (_, n) => ad(`/ads/h${n}.mp4`));
+  const srcs = (items: { src: string }[]) => items.map((i) => i.src);
+
+  it("plays only house ads when nothing is live", () => {
+    expect(interleaveWithHouse([], house)).toEqual(house);
+  });
+
+  it("slots one live ad after every 3 house ads", () => {
+    const out = srcs(interleaveWithHouse([ad("/live.mp4")], house));
+    expect(out).toHaveLength(12);
+    expect(out.filter((s) => s === "/live.mp4")).toHaveLength(3);
+    out.forEach((s, n) => expect(s === "/live.mp4").toBe(n % 4 === 3));
+    expect(new Set(out.filter((s) => s !== "/live.mp4")).size).toBe(9);
+  });
+
+  it("includes every live ad even when there are more than slots", () => {
+    const live = Array.from({ length: 5 }, (_, n) => ad(`/live${n}.mp4`));
+    const out = srcs(interleaveWithHouse(live, house));
+    for (const l of live) expect(out).toContain(l.src);
+  });
+
+  it("drops a house ad that uses the same file as a live one", () => {
+    const out = srcs(interleaveWithHouse([ad("/ads/h4.mp4")], house));
+    expect(out.filter((s) => s === "/ads/h4.mp4")).toHaveLength(3);
+    out.forEach((s, n) => expect(s === "/ads/h4.mp4").toBe(n % 4 === 3));
+  });
+
+  it("plays only live ads when there are no house ads", () => {
+    const live = [ad("/a.mp4"), ad("/b.mp4")];
+    expect(interleaveWithHouse(live, [])).toEqual(live);
+  });
+});
 
 describe("creative rules", () => {
   const ok = { codec: "avc1.64001f", durationMs: 6000, width: 1920, height: 1080, sizeBytes: 5e6 };
